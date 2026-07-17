@@ -316,6 +316,29 @@ describe(Jekyll::Converters::Scss) do
         expect(converter.sass_load_paths).to include(site.theme.sass_path)
       end
     end
+
+    context "with a parent theme" do
+      let(:site) do
+        make_site("theme" => "minima")
+      end
+      let(:parent_theme) do
+        instance_double(Jekyll::Theme, :sass_path => sass_lib("_sass"))
+      end
+
+      before do
+        allow(site).to receive(:respond_to?).with(:themes).and_return(true)
+        allow(site).to receive(:themes).and_return([site.theme, parent_theme])
+      end
+
+      it "appends the parent theme's sass directory after the child theme" do
+        load_paths = scss_converter.sass_load_paths
+
+        expect(load_paths).to include(parent_theme.sass_path)
+        expect(load_paths.index(site.theme.sass_path)).to(
+          be < load_paths.index(parent_theme.sass_path)
+        )
+      end
+    end
   end
 
   context "in a site with a collection labelled 'pages'" do

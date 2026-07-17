@@ -119,6 +119,13 @@ module Jekyll
           Jekyll.sanitized_path(site_source, sass_dir).delete_prefix("#{site.source}/")
       end
 
+      def theme_sass_load_paths
+        return [] unless site.theme
+
+        themes = site.respond_to?(:themes) ? site.themes : [site.theme]
+        themes.compact.filter_map(&:sass_path)
+      end
+
       # rubocop:disable Metrics/AbcSize
       def sass_load_paths
         paths = user_sass_load_paths + [sass_dir_relative_to_site_source]
@@ -136,9 +143,8 @@ module Jekyll
           end
         end
 
-        paths.uniq!
-        paths << site.theme.sass_path if site.theme&.sass_path
-        paths.select { |path| File.directory?(path) }
+        paths.concat(theme_sass_load_paths)
+        paths.uniq.select { |path| File.directory?(path) }
       end
       # rubocop:enable Metrics/AbcSize
 
