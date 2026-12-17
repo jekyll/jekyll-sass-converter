@@ -16,5 +16,5 @@ Gem::Specification.new do |spec|
 
   spec.required_ruby_version = ">= 3.1.0"
 
-  spec.add_dependency "sass-embedded", "~> 1.75"
+  spec.add_dependency "sass-embedded", ">= 1.75", "< 3"
 end
